@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CS
+  WAREHOUSE
+  TECHNICIAN
+  ADMIN
+}
+
+enum ReturnStatus {
+  SUBMITTED
+  RECEIVED
+  INSPECTION
+  REPAIR
+  REPLACEMENT
+  REJECTED
+  COMPLETED
+}
+
+enum StockMovementType {
+  RETURN_IN
+  REPLACEMENT_OUT
+  REPAIR_RELEASE
+}
+
+model User {
+  id         String           @id @default(cuid())
+  name       String
+  email      String           @unique
+  password   String
+  role       Role
+  createdAt  DateTime         @default(now())
+  returns    Return[]         @relation("CreatedReturns")
+  activities ReturnActivity[]
+  movements  StockMovement[]
+}
+
+model Product {
+  id            String         @id @default(cuid())
+  sku           String         @unique
+  name          String
+  category      String
+  stock         Int            @default(0)
+  createdAt     DateTime       @default(now())
+  serialNumbers SerialNumber[]
+  returns       Return[]
+  movements     StockMovement[]
+}
+
+model SerialNumber {
+  id        String    @id @default(cuid())
+  serial    String    @unique
+  productId String
+  product   Product   @relation(fields: [productId], references: [id])
+  soldAt    DateTime?
+  returns   Return[]
+}
+
+model Return {
+  id             String           @id @default(cuid())
+  code           String           @unique
+  customerName   String
+  customerPhone  String
+  reason         String
+  symptom        String
+  status         ReturnStatus     @default(SUBMITTED)
+  resolutionNote String?
+  technicianNote String?
+  dueAt          DateTime
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  productId      String
+  product        Product          @relation(fields: [productId], references: [id])
+  serialNumberId String
+  serialNumber   SerialNumber     @relation(fields: [serialNumberId], references: [id])
+  createdById    String
+  createdBy      User             @relation("CreatedReturns", fields: [createdById], references: [id])
+  photos         ReturnPhoto[]
+  activities     ReturnActivity[]
+  stockMovements StockMovement[]
+
+  @@index([status, dueAt])
+  @@index([customerName])
+  @@index([createdAt])
+}
+
+model ReturnPhoto {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String?
+  createdAt DateTime @default(now())
+  returnId  String
+  return    Return   @relation(fields: [returnId], references: [id], onDelete: Cascade)
+}
+
+model ReturnActivity {
+  id         String       @id @default(cuid())
+  action     String
+  note       String?
+  fromStatus ReturnStatus?
+  toStatus   ReturnStatus?
+  createdAt  DateTime     @default(now())
+  returnId   String
+  return     Return       @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id])
+
+  @@index([returnId, createdAt])
+}
+
+model StockMovement {
+  id        String            @id @default(cuid())
+  type      StockMovementType
+  quantity  Int
+  note      String
+  createdAt DateTime          @default(now())
+  productId String
+  product   Product           @relation(fields: [productId], references: [id])
+  returnId  String
+  return    Return            @relation(fields: [returnId], references: [id])
+  userId    String
+  user      User              @relation(fields: [userId], references: [id])
+}
