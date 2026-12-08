@@ -2,6 +2,8 @@
 
 TraceBack adalah aplikasi fullstack pengelolaan retur barang untuk tim customer service, gudang, teknisi, dan admin. Alur kerja dijaga di backend dari pengajuan, penerimaan, pemeriksaan, keputusan, hingga selesai—lengkap dengan foto bukti, audit trail, dan mutasi stok atomik.
 
+![Screenshot](docs/screenshot.png)
+
 ## Stack
 
 - Frontend: React 19, Vite, TypeScript, Tailwind CSS, Radix/shadcn-style primitives, TanStack Query
@@ -68,3 +70,7 @@ docker-compose.yml   PostgreSQL lokal
 ```
 
 Upload dibatasi ke JPG, PNG, atau WebP maksimal 5 MB. Untuk production, pindahkan penyimpanan file dari disk lokal ke object storage dan ganti `JWT_SECRET` dengan nilai acak yang kuat.
+
+## Author
+
+**Ivan Dhany Jessicca Prihandana** · [GitHub @ivanjessiccaprihandana](https://github.com/ivanjessiccaprihandana)
